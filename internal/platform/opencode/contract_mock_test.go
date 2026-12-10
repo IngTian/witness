@@ -224,11 +224,16 @@ func installSystemProvider(t *testing.T, m *mockProvider) {
 	var path string
 	switch runtime.GOOS {
 	case "windows":
-		t.Setenv("ProgramData", t.TempDir()) // procEnv re-reads it for every spawn
-		path = filepath.Join(os.Getenv("ProgramData"), "opencode", "opencode.json")
-		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		// The real machine-wide dir, as on Linux: OpenCode 2.5 reads the system drive's ProgramData
+		// from the kernel (GetSystemWindowsDirectoryW) and ignores %ProgramData%, so no env var can
+		// move it. Older versions read %ProgramData%, which scratchEnv passes through: the same dir.
+		dir := filepath.Join(os.Getenv("SystemDrive")+`\`, "ProgramData", "opencode")
+		if err := os.Mkdir(dir, 0o700); err == nil {
+			t.Cleanup(func() { _ = os.Remove(dir) }) // runs after the file's removal below
+		} else if !errors.Is(err, fs.ErrExist) {
 			t.Fatal(err)
 		}
+		path = filepath.Join(dir, "opencode.json")
 	case "linux":
 		path = "/etc/opencode/opencode.json"
 	default:

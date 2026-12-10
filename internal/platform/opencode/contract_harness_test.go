@@ -170,15 +170,10 @@ func (s scratch) setProcessEnv(t *testing.T) {
 	}
 }
 
-// procEnv is s.Env as a subprocess gets it: ProgramData re-read now, because installSystemProvider
-// moves it after scratchEnv ran, then extra. os/exec keeps the last of duplicate keys
+// procEnv is s.Env as a subprocess gets it, then extra. os/exec keeps the last of duplicate keys
 // (case-insensitively on Windows), so extra overrides.
 func (s scratch) procEnv(extra []string) []string {
-	env := slices.Clone(s.Env)
-	if runtime.GOOS == "windows" {
-		env = append(env, "ProgramData="+os.Getenv("ProgramData"))
-	}
-	return append(env, extra...)
+	return append(slices.Clone(s.Env), extra...)
 }
 
 // disableAutoDistill stops the plugin's auto-gate from starting a stray worker. `config set` knows
