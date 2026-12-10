@@ -120,7 +120,7 @@ jobs:
           echo "$RUNNER_TEMP/opencode" >> "$GITHUB_PATH"
 
       # installSystemProvider (T7) writes the mock provider as /etc/opencode/opencode.json, the one
-      # config a worker's private serve still loads. On Windows it moves ProgramData in-process.
+      # config a worker's private serve still loads. On Windows it writes C:\ProgramData\opencode.
       - name: make /etc/opencode writable
         if: runner.os == 'Linux'
         run: sudo install -d -o "$(id -u)" /etc/opencode
