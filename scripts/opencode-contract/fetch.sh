@@ -26,7 +26,10 @@ fi
 # tar may misread (a backslash escape, a host:file remote).
 mkdir -p "$dest"
 cd "$dest"
-curl -fsSL --retry 3 --retry-all-errors --max-time 600 -o "$asset" "https://opencode.ai/files/bin/$version/$asset"
+# --max-time is per attempt: all 4 (plus npm view's 60 s) must fit the callers' 5-minute step, or a
+# stalled attempt rides that timeout and is never retried (2026-12-17: one 500, then a silent stall).
+# A healthy fetch takes seconds; 50 s still moves the 275 MB desktop installer at 5.5 MB/s.
+curl -fsSL --retry 3 --retry-all-errors --max-time 50 -o "$asset" "https://opencode.ai/files/bin/$version/$asset"
 if [ -n "$want" ]; then
   echo "$want  $asset" | sha256sum -c - >&2
 else
